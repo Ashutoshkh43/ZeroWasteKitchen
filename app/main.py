@@ -3,16 +3,21 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.database import Base, engine
-from app.models import ingredient  # noqa: F401
+from app.database import Base, SessionLocal, engine
+from app.models import ingredient, recipe  # noqa: F401
 from app.routes.dashboard import router as dashboard_router
 from app.routes.inventory import router as inventory_router
+from app.routes.planner import router as planner_router
+from app.services.meal_engine import seed_recipes
 
 APP_DIR = Path(__file__).resolve().parent
 
 Base.metadata.create_all(bind=engine)
+with SessionLocal() as db:
+    seed_recipes(db)
 
 app = FastAPI(title="ZeroWaste Kitchen")
 app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
 app.include_router(dashboard_router)
 app.include_router(inventory_router)
+app.include_router(planner_router)

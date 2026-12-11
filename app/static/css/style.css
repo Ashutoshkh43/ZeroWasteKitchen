@@ -401,3 +401,70 @@ select {
     margin-top: 0.5rem;
     min-width: 200px;
 }
+
+.planner-days {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.day-section h2 {
+    margin-top: 0;
+    margin-bottom: 0.9rem;
+    color: var(--accent);
+}
+
+.meal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.meal-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem;
+    background: var(--bg);
+}
+
+.meal-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.4rem;
+}
+
+.meal-card h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1.05rem;
+}
+
+.reason-text {
+    margin: 0 0 0.65rem;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.meal-ingredients {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.85rem;
+}
+
+.meal-ingredients li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+    .meal-grid {
+        grid-template-columns: 1fr;
+    }
+}

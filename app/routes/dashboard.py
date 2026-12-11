@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.ingredient import Ingredient
+from app.models.recipe import MealPlanSlot
 from app.services.expiry_engine import get_expiry_status
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -30,10 +31,13 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
                 }
             )
 
+    plan_count = db.query(MealPlanSlot).count()
+    meal_plan_status = f"{plan_count}/9 meals planned" if plan_count > 0 else "Not generated"
+
     summary = {
         "total_ingredients": len(ingredients),
         "expiring_soon_count": len(expiring_items),
-        "meal_plan_status": "Not generated",
+        "meal_plan_status": meal_plan_status,
         "estimated_spend": "$0.00",
     }
     return templates.TemplateResponse(
@@ -44,19 +48,6 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
             "summary": summary,
             "expiring_items": expiring_items[:5],
             "recent_items": ingredients[:5],
-        },
-    )
-
-
-@router.get("/planner", response_class=HTMLResponse)
-def planner_placeholder(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="placeholder.html",
-        context={
-            "active_page": "planner",
-            "page_title": "Smart Meal Planner",
-            "description": "Three-day meal planning will be implemented in Milestone 4.",
         },
     )
 

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Meal Planner — ZeroWaste Kitchen{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Smart Meal Planner</h1>
+        <p class="subtitle">3-day plan scaled for {{ household_servings }} people &middot; Breakfast, Lunch &amp; Dinner</p>
+    </div>
+    <form action="/planner/generate" method="post">
+        <button type="submit" class="btn btn-primary">
+            {% if has_plan %}Regenerate 3-Day Plan{% else %}Generate 3-Day Plan{% endif %}
+        </button>
+    </form>
+</section>
+
+{% if has_plan %}
+<div class="planner-days">
+    {% for day_num, slots in days.items() %}
+    <section class="card day-section">
+        <h2>Day {{ day_num }}</h2>
+        <div class="meal-grid">
+            {% for slot in slots %}
+            <article class="meal-card">
+                <div class="meal-card-header">
+                    <span class="badge badge-ok">{{ slot.meal_type|capitalize }}</span>
+                    <span class="muted">4 servings</span>
+                </div>
+                <h3>{{ slot.recipe.name }}</h3>
+                <p class="reason-text">{{ slot.reason }}</p>
+                <ul class="meal-ingredients">
+                    {% for ing in slot.ingredients %}
+                    <li>
+                        <span>{{ ing.name }}: {{ ing.required }} {{ ing.unit }}</span>
+                        {% if ing.missing == 0 %}
+                        <span class="badge badge-ok">In stock</span>
+                        {% elif ing.available > 0 %}
+                        <span class="badge badge-warn">{{ ing.available }} {{ ing.unit }} avail, {{ ing.missing }} {{ ing.unit }} missing</span>
+                        {% else %}
+                        <span class="badge badge-danger">Need {{ ing.missing }} {{ ing.unit }}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% else %}
+<section class="card">
+    <p class="empty-state">No meal plan generated yet. Click <strong>Generate 3-Day Plan</strong> to create 9 meals scaled for a family of four.</p>
+</section>
+{% endif %}
+{% endblock %}
