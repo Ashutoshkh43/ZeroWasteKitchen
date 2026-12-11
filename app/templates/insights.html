@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Waste Reduction Insights — ZeroWaste Kitchen{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Waste Reduction Insights</h1>
+        <p class="subtitle">How your 3-day meal plan uses existing stock and reduces spoilage</p>
+    </div>
+</section>
+
+{% if not has_plan %}
+<section class="card">
+    <p class="empty-state">No meal plan generated yet. <a href="/planner">Generate a 3-day meal plan</a> to see waste reduction insights.</p>
+</section>
+{% else %}
+<section class="summary-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+    <article class="card summary-card">
+        <span class="card-label">Inventory Ingredients Used</span>
+        <strong class="card-value">{{ used_items|length }}</strong>
+        <span class="card-meta">Matched from your kitchen</span>
+    </article>
+    <article class="card summary-card">
+        <span class="card-label">Near-Expiry Prioritised</span>
+        <strong class="card-value">{{ prioritised_count }}</strong>
+        <span class="card-meta">Items expiring within 2 days</span>
+    </article>
+    <article class="card summary-card">
+        <span class="card-label">Est. Spend Avoided</span>
+        <strong class="card-value">${{ "%.2f"|format(estimated_savings) }}</strong>
+        <span class="card-meta">Illustrative estimate from stock used</span>
+    </article>
+</section>
+
+<section class="card">
+    <h2>Ingredients Utilised in Current Plan</h2>
+    {% if used_items %}
+    <ul class="item-list">
+        {% for item in used_items %}
+        <li>
+            <span>
+                <strong>{{ item.name }}</strong> ({{ "%.2f"|format(item.quantity) }} {{ item.unit }})
+            </span>
+            {% if item.expiring_soon %}
+            <span class="badge badge-warn">Expiring Soon — Prioritised</span>
+            {% else %}
+            <span class="badge badge-ok">Used from Stock</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state">No existing inventory ingredients were matched in the current plan.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

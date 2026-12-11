@@ -24,3 +24,13 @@ pytest
 - **Kitchen Inventory (`/inventory`)**: Add, edit, delete, search, and filter ingredients with SQLite persistence and automatic expiry status (`Fresh`, `Expiring Soon`, `Expired`, `No Expiry`).
 - **Smart Meal Planner (`/planner`)**: Deterministic 3-day meal plan (9 slots: breakfast, lunch, dinner) scaled for 4 people, prioritising near-expiry usable ingredients, excluding expired items, and preventing stock double-counting.
 - **Grocery Shopping List (`/shopping`)**: Aggregates missing ingredient quantities across the 3-day plan, excludes ingredients already in sufficient stock, and calculates line totals and grand total using illustrative unit prices.
+- **Waste Reduction Insights (`/insights`)**: Shows inventory ingredients utilised in the current plan, near-expiry items prioritised, and illustrative spend avoided.
+
+## Demo Scenario
+1. Open `/inventory` and add:
+   - `Tomatoes`, `500 g`, category `vegetable`, expiry date = tomorrow (`Expiring Soon`)
+   - `Spinach`, `200 g`, category `vegetable`, expiry date = tomorrow (`Expiring Soon`)
+   - `Eggs`, `12 piece`, category `protein`, expiry date = 5 days from today (`Fresh`)
+2. Open `/planner` and click **Generate 3-Day Plan** to create 9 meals for 4 people.
+3. Open `/shopping` to view aggregated missing ingredients and illustrative total spend.
+4. Open `/insights` and `/` (Dashboard) to review summary metrics and waste reduction impact.

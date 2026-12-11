@@ -53,15 +53,3 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
         },
     )
 
-
-@router.get("/insights", response_class=HTMLResponse)
-def insights_placeholder(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="placeholder.html",
-        context={
-            "active_page": "insights",
-            "page_title": "Waste Reduction Insights",
-            "description": "Waste reduction insights will be added after core features are complete.",
-        },
-    )

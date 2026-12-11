@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from app.database import Base, SessionLocal, engine
 from app.models import ingredient, recipe  # noqa: F401
 from app.routes.dashboard import router as dashboard_router
+from app.routes.insights import router as insights_router
 from app.routes.inventory import router as inventory_router
 from app.routes.planner import router as planner_router
 from app.routes.shopping import router as shopping_router
@@ -23,3 +24,4 @@ app.include_router(dashboard_router)
 app.include_router(inventory_router)
 app.include_router(planner_router)
 app.include_router(shopping_router)
+app.include_router(insights_router)
