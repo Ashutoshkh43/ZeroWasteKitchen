@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.database import Base, SessionLocal, engine
+from app.database import Base, SessionLocal, engine, ensure_schema_columns
 from app.models import ingredient, recipe, user  # noqa: F401
 from app.routes.auth import router as auth_router
 from app.routes.dashboard import router as dashboard_router
@@ -17,6 +17,7 @@ from app.services.meal_engine import seed_recipes, seed_sample_inventory
 APP_DIR = Path(__file__).resolve().parent
 
 Base.metadata.create_all(bind=engine)
+ensure_schema_columns()
 with SessionLocal() as db:
     seed_recipes(db)
     seed_sample_inventory(db, user_id=None)
