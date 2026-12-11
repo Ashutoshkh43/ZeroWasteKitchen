@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — ZeroWaste Kitchen{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Household Dashboard</h1>
+        <p class="subtitle">Overview for a family of four &middot; 3-day planning horizon</p>
+    </div>
+    <div class="quick-actions">
+        <a href="/inventory" class="btn btn-primary">Add Ingredient</a>
+        <a href="/inventory" class="btn btn-secondary">Open Inventory</a>
+        <a href="/planner" class="btn btn-secondary">Generate Plan</a>
+        <a href="/shopping" class="btn btn-secondary">View Shopping List</a>
+    </div>
+</section>
+
+<section class="summary-grid" aria-label="Household summary">
+    <article class="card summary-card">
+        <span class="card-label">Total Ingredients</span>
+        <strong class="card-value">{{ summary.total_ingredients }}</strong>
+        <span class="card-meta">Tracked in kitchen</span>
+    </article>
+    <article class="card summary-card">
+        <span class="card-label">Expiring Soon</span>
+        <strong class="card-value">{{ summary.expiring_soon_count }}</strong>
+        <span class="card-meta">Prioritise within 2 days</span>
+    </article>
+    <article class="card summary-card">
+        <span class="card-label">Meal Plan Status</span>
+        <strong class="card-value">{{ summary.meal_plan_status }}</strong>
+        <span class="card-meta">9 slots (3 days &times; 3 meals)</span>
+    </article>
+    <article class="card summary-card">
+        <span class="card-label">Estimated Grocery Spend</span>
+        <strong class="card-value">{{ summary.estimated_spend }}</strong>
+        <span class="card-meta">Illustrative estimate</span>
+    </article>
+</section>
+
+<section class="dashboard-panels">
+    <article class="card panel">
+        <div class="panel-header">
+            <h2>Expiring Soon</h2>
+            <a href="/inventory" class="panel-link">Manage inventory</a>
+        </div>
+        {% if expiring_items %}
+        <ul class="item-list">
+            {% for item in expiring_items %}
+            <li>
+                <span>{{ item.name }}</span>
+                <span class="badge badge-warn">{{ item.expiry_label }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty-state">No ingredients nearing expiry yet. Add items in Kitchen Inventory.</p>
+        {% endif %}
+    </article>
+
+    <article class="card panel">
+        <div class="panel-header">
+            <h2>Recently Added Ingredients</h2>
+            <a href="/inventory" class="panel-link">View all</a>
+        </div>
+        {% if recent_items %}
+        <ul class="item-list">
+            {% for item in recent_items %}
+            <li>
+                <span>{{ item.name }}</span>
+                <span class="muted">{{ item.quantity }} {{ item.unit }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty-state">Your kitchen inventory is empty. Add ingredients to get started.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

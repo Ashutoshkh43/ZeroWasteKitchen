@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ZeroWaste Kitchen{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="/" class="brand">
+                <span class="brand-name">ZeroWaste Kitchen</span>
+                <span class="brand-tagline">Plan smarter. Waste less.</span>
+            </a>
+            <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                Menu
+            </button>
+            <nav class="site-nav" id="site-nav">
+                <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="/inventory" class="nav-link {% if active_page == 'inventory' %}active{% endif %}">Inventory</a>
+                <a href="/planner" class="nav-link {% if active_page == 'planner' %}active{% endif %}">Meal Planner</a>
+                <a href="/shopping" class="nav-link {% if active_page == 'shopping' %}active{% endif %}">Shopping List</a>
+                <a href="/insights" class="nav-link {% if active_page == 'insights' %}active{% endif %}">Insights</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>ZeroWaste Kitchen &middot; Household of 4 &middot; 3-Day Meal Planner</p>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
