@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Grocery Shopping List — ZeroWaste Kitchen{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Grocery Shopping List</h1>
+        <p class="subtitle">Aggregated missing ingredients for your 3-day meal plan</p>
+    </div>
+    <div class="card" style="padding: 0.75rem 1.1rem;">
+        <span class="card-label">Estimated Total Spend</span>
+        <strong class="card-value" style="display:block;">${{ "%.2f"|format(grand_total) }}</strong>
+    </div>
+</section>
+
+{% if not has_plan %}
+<section class="card">
+    <p class="empty-state">No meal plan generated yet. <a href="/planner">Generate a 3-day meal plan</a> first to calculate missing groceries.</p>
+</section>
+{% elif items %}
+<section class="card">
+    <p class="muted" style="margin-top: 0;">
+        Note: Unit prices are <strong>illustrative estimates</strong> stored locally, not live grocery market prices.
+    </p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Purchased</th>
+                    <th>Ingredient</th>
+                    <th>Missing Quantity</th>
+                    <th>Est. Unit Price</th>
+                    <th>Line Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><input type="checkbox" aria-label="Mark {{ item.name }} purchased"></td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.quantity }} {{ item.unit }}</td>
+                    <td>${{ "%.3f"|format(item.unit_price) }} / {{ item.unit }}</td>
+                    <td><strong>${{ "%.2f"|format(item.line_total) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<section class="card">
+    <p class="empty-state">All ingredients for your 3-day meal plan are already available in your kitchen inventory!</p>
+</section>
+{% endif %}
+{% endblock %}

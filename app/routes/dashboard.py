@@ -9,6 +9,7 @@ from app.database import get_db
 from app.models.ingredient import Ingredient
 from app.models.recipe import MealPlanSlot
 from app.services.expiry_engine import get_expiry_status
+from app.services.grocery_engine import calculate_grocery_list
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
@@ -33,12 +34,13 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
 
     plan_count = db.query(MealPlanSlot).count()
     meal_plan_status = f"{plan_count}/9 meals planned" if plan_count > 0 else "Not generated"
+    grocery = calculate_grocery_list(db)
 
     summary = {
         "total_ingredients": len(ingredients),
         "expiring_soon_count": len(expiring_items),
         "meal_plan_status": meal_plan_status,
-        "estimated_spend": "$0.00",
+        "estimated_spend": f"${grocery['grand_total']:.2f}",
     }
     return templates.TemplateResponse(
         request=request,
@@ -48,19 +50,6 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
             "summary": summary,
             "expiring_items": expiring_items[:5],
             "recent_items": ingredients[:5],
-        },
-    )
-
-
-@router.get("/shopping", response_class=HTMLResponse)
-def shopping_placeholder(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="placeholder.html",
-        context={
-            "active_page": "shopping",
-            "page_title": "Grocery Shopping List",
-            "description": "Missing ingredient aggregation and budget estimates will be implemented in Milestone 5.",
         },
     )
 

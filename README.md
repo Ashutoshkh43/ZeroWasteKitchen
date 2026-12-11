@@ -23,3 +23,4 @@ pytest
 - **Dashboard (`/`)**: Household summary cards, expiring-soon list, recently added ingredients, and quick actions.
 - **Kitchen Inventory (`/inventory`)**: Add, edit, delete, search, and filter ingredients with SQLite persistence and automatic expiry status (`Fresh`, `Expiring Soon`, `Expired`, `No Expiry`).
 - **Smart Meal Planner (`/planner`)**: Deterministic 3-day meal plan (9 slots: breakfast, lunch, dinner) scaled for 4 people, prioritising near-expiry usable ingredients, excluding expired items, and preventing stock double-counting.
+- **Grocery Shopping List (`/shopping`)**: Aggregates missing ingredient quantities across the 3-day plan, excludes ingredients already in sufficient stock, and calculates line totals and grand total using illustrative unit prices.
