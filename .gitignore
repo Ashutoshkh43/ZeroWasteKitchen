@@ -1,0 +1,13 @@
+.harness
+docs
+AGENTS.md
+README_HARNESS_SETUP.md
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+.env
