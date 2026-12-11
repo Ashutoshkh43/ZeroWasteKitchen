@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Kitchen Inventory — ZeroWaste Kitchen{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Kitchen Inventory</h1>
+        <p class="subtitle">Track available ingredients, quantities, and expiry status</p>
+    </div>
+</section>
+
+<section class="card form-card">
+    <h2>Add Ingredient</h2>
+    <form action="/inventory/add" method="post" class="ingredient-form">
+        <div class="form-row">
+            <label>
+                Name
+                <input type="text" name="name" required placeholder="e.g. Tomatoes">
+            </label>
+            <label>
+                Quantity
+                <input type="number" name="quantity" step="0.01" min="0.01" required placeholder="500">
+            </label>
+            <label>
+                Unit
+                <select name="unit" required>
+                    {% for u in units %}
+                    <option value="{{ u }}">{{ u }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Category
+                <select name="category">
+                    {% for c in categories %}
+                    <option value="{{ c }}">{{ c|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Expiry Date
+                <input type="date" name="expiry_date">
+            </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Ingredient</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="panel-header">
+        <h2>Current Stock ({{ items|length }})</h2>
+        <form action="/inventory" method="get" class="filter-form">
+            <input type="text" name="q" value="{{ q }}" placeholder="Search ingredient...">
+            <select name="status">
+                <option value="">All statuses</option>
+                <option value="expiring_soon" {% if status_filter == 'expiring_soon' %}selected{% endif %}>Expiring Soon</option>
+                <option value="fresh" {% if status_filter == 'fresh' %}selected{% endif %}>Fresh</option>
+                <option value="expired" {% if status_filter == 'expired' %}selected{% endif %}>Expired</option>
+                <option value="unknown" {% if status_filter == 'unknown' %}selected{% endif %}>No Expiry</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    {% if items %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Ingredient</th>
+                    <th>Quantity</th>
+                    <th>Category</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.quantity }} {{ item.unit }}</td>
+                    <td>{{ item.category|capitalize }}</td>
+                    <td>{{ item.expiry_date or "—" }}</td>
+                    <td>
+                        <span class="badge {{ item.expiry.badge_class }}">{{ item.expiry.label }}</span>
+                    </td>
+                    <td class="actions-cell">
+                        <details class="inline-edit">
+                            <summary class="btn btn-secondary btn-sm">Edit</summary>
+                            <form action="/inventory/{{ item.id }}/edit" method="post" class="edit-form">
+                                <input type="text" name="name" value="{{ item.name }}" required>
+                                <input type="number" name="quantity" step="0.01" min="0.01" value="{{ item.quantity }}" required>
+                                <select name="unit" required>
+                                    {% for u in units %}
+                                    <option value="{{ u }}" {% if item.unit == u %}selected{% endif %}>{{ u }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select name="category">
+                                    {% for c in categories %}
+                                    <option value="{{ c }}" {% if item.category == c %}selected{% endif %}>{{ c|capitalize }}</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="date" name="expiry_date" value="{{ item.expiry_date }}">
+                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                            </form>
+                        </details>
+                        <form action="/inventory/{{ item.id }}/delete" method="post" class="inline-form">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No ingredients found. Add your first ingredient above.</p>
+    {% endif %}
+</section>
+{% endblock %}

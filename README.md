@@ -18,3 +18,7 @@ Open `http://127.0.0.1:8000` in your browser.
 ```powershell
 pytest
 ```
+
+## Features Implemented
+- **Dashboard (`/`)**: Household summary cards, expiring-soon list, recently added ingredients, and quick actions.
+- **Kitchen Inventory (`/inventory`)**: Add, edit, delete, search, and filter ingredients with SQLite persistence and automatic expiry status (`Fresh`, `Expiring Soon`, `Expired`, `No Expiry`).

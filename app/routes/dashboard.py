@@ -1,8 +1,13 @@
 from pathlib import Path
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models.ingredient import Ingredient
+from app.services.expiry_engine import get_expiry_status
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
@@ -11,11 +16,23 @@ router = APIRouter()
 
 
 @router.get("/", response_class=HTMLResponse)
-def dashboard(request: Request):
+def dashboard(request: Request, db: Session = Depends(get_db)):
     """Render the household dashboard overview."""
+    ingredients = db.query(Ingredient).order_by(Ingredient.id.desc()).all()
+    expiring_items = []
+    for ing in ingredients:
+        expiry = get_expiry_status(ing.expiry_date)
+        if expiry["status"] == "expiring_soon":
+            expiring_items.append(
+                {
+                    "name": ing.name,
+                    "expiry_label": f"{expiry['days_remaining']}d left",
+                }
+            )
+
     summary = {
-        "total_ingredients": 0,
-        "expiring_soon_count": 0,
+        "total_ingredients": len(ingredients),
+        "expiring_soon_count": len(expiring_items),
         "meal_plan_status": "Not generated",
         "estimated_spend": "$0.00",
     }
@@ -25,21 +42,8 @@ def dashboard(request: Request):
         context={
             "active_page": "dashboard",
             "summary": summary,
-            "expiring_items": [],
-            "recent_items": [],
-        },
-    )
-
-
-@router.get("/inventory", response_class=HTMLResponse)
-def inventory_placeholder(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="placeholder.html",
-        context={
-            "active_page": "inventory",
-            "page_title": "Kitchen Inventory",
-            "description": "Ingredient management will be implemented in Milestone 3.",
+            "expiring_items": expiring_items[:5],
+            "recent_items": ingredients[:5],
         },
     )
 
