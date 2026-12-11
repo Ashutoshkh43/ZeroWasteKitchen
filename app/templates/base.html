@@ -17,11 +17,20 @@
                 Menu
             </button>
             <nav class="site-nav" id="site-nav">
+                {% if current_user %}
                 <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
                 <a href="/inventory" class="nav-link {% if active_page == 'inventory' %}active{% endif %}">Inventory</a>
                 <a href="/planner" class="nav-link {% if active_page == 'planner' %}active{% endif %}">Meal Planner</a>
                 <a href="/shopping" class="nav-link {% if active_page == 'shopping' %}active{% endif %}">Shopping List</a>
                 <a href="/insights" class="nav-link {% if active_page == 'insights' %}active{% endif %}">Insights</a>
+                <form action="/logout" method="post" style="display:inline;">
+                    <button type="submit" class="nav-link" style="background:none;border:none;cursor:pointer;">Logout ({{ current_user.username }})</button>
+                </form>
+                {% else %}
+                <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Home</a>
+                <a href="/login" class="nav-link {% if active_page == 'auth' %}active{% endif %}">Login</a>
+                <a href="/register" class="nav-link">Register</a>
+                {% endif %}
             </nav>
         </div>
     </header>

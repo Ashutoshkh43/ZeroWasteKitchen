@@ -81,11 +81,17 @@
 
 <section class="card" style="margin-top: 1rem;">
     <div class="panel-header">
-        <h2>ZeroWaste AI Kitchen Assistant (Groq)</h2>
-        <button type="button" id="ai-suggest-btn" class="btn btn-primary btn-sm">Get Real-Time Indian AI Tips</button>
+        <h2>ZeroWaste AI Chatbot (Groq)</h2>
+        <span class="badge badge-ok">Real-Time Indian Assistant</span>
     </div>
-    <p id="ai-suggest-output" class="muted" style="margin: 0;">
-        Click the button to get real-time Indian meal &amp; storage tips based on your current inventory.
-    </p>
+    <div id="chat-messages" class="chat-box">
+        <div class="chat-msg chat-bot">
+            Namaste! Ask me what to cook with your expiring ingredients, or ask about nutrition &amp; storage tips.
+        </div>
+    </div>
+    <form id="chat-form" class="chat-form">
+        <input type="text" id="chat-input" placeholder="e.g. What can I make with Tomatoes and Paneer?" required>
+        <button type="submit" id="chat-send-btn" class="btn btn-primary">Send</button>
+    </form>
 </section>
 {% endblock %}

@@ -6,6 +6,16 @@ client = TestClient(app)
 
 
 def test_dashboard_renders_with_summary_and_actions():
+    # Guest sees public landing page with Sign In / Create Free Account
+    landing = client.get("/")
+    assert landing.status_code == 200
+    assert "ZeroWaste Kitchen" in landing.text
+    assert "Sign In" in landing.text
+
+    # Logged-in user sees Household Dashboard
+    reg = client.post("/register", data={"username": "m2_user", "password": "password123"}, follow_redirects=False)
+    if reg.status_code != 303:
+        client.post("/login", data={"username": "m2_user", "password": "password123"}, follow_redirects=False)
     response = client.get("/")
     assert response.status_code == 200
     assert "Household Dashboard" in response.text
@@ -14,6 +24,7 @@ def test_dashboard_renders_with_summary_and_actions():
     assert "Meal Plan Status" in response.text
     assert "Estimated Grocery Spend" in response.text
     assert "Add Ingredient" in response.text
+    client.post("/logout", follow_redirects=False)
 
 
 def test_navigation_links_resolve():

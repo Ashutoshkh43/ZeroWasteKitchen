@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.ingredient import Ingredient
+from app.services.auth_service import get_current_user
 from app.services.expiry_engine import get_expiry_status
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -56,7 +57,11 @@ def list_inventory(
     db: Session = Depends(get_db),
 ):
     """Render the kitchen inventory page with optional search and status filter."""
-    query = db.query(Ingredient).order_by(Ingredient.id.desc())
+    user = get_current_user(request, db)
+    uid = user.id if user else None
+    query = db.query(Ingredient)
+    query = query.filter(Ingredient.user_id == uid) if uid is not None else query.filter(Ingredient.user_id.is_(None))
+    query = query.order_by(Ingredient.id.desc())
     if q.strip():
         query = query.filter(Ingredient.name.ilike(f"%{q.strip()}%"))
 
@@ -82,6 +87,7 @@ def list_inventory(
         name="inventory.html",
         context={
             "active_page": "inventory",
+            "current_user": user,
             "items": items,
             "q": q,
             "status_filter": status,
@@ -94,6 +100,7 @@ def list_inventory(
 
 @router.post("/add")
 def add_ingredient(
+    request: Request,
     name: str = Form(...),
     quantity: float = Form(...),
     unit: str = Form(...),
@@ -110,12 +117,14 @@ def add_ingredient(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    user = get_current_user(request, db)
     ingredient = Ingredient(
         name=clean_name,
         quantity=clean_qty,
         unit=clean_unit,
         expiry_date=parsed_date,
         category=clean_cat,
+        user_id=user.id if user else None,
     )
     db.add(ingredient)
     db.commit()

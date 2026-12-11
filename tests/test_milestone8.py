@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 
+from app.database import SessionLocal
 from app.main import app
+from app.services.meal_engine import seed_sample_inventory
 
 client = TestClient(app)
 
@@ -12,6 +14,8 @@ def test_indian_dish_image_served():
 
 
 def test_indian_recipes_and_inr_currency():
+    with SessionLocal() as db:
+        seed_sample_inventory(db, user_id=None)
     client.post("/planner/generate", follow_redirects=False)
     planner = client.get("/planner")
     assert planner.status_code == 200

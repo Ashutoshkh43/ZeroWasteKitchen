@@ -156,8 +156,13 @@ def chat_with_ai(db: Session, user_message: str, user_id: int | None = None) -> 
             )
             resp.raise_for_status()
             return {"source": "groq", "reply": resp.json()["choices"][0]["message"]["content"].strip()}
-    except Exception:
+    except httpx.HTTPStatusError as exc:
         return {
             "source": "fallback",
-            "reply": "I couldn't reach Groq right now, but you can check the Meal Planner for zero-waste Indian recipes using your current stock!",
+            "reply": f"Groq API returned status {exc.response.status_code}. Please verify GROQ_API_KEY in .env.",
+        }
+    except Exception as exc:
+        return {
+            "source": "fallback",
+            "reply": f"Could not reach Groq ({type(exc).__name__}). Check your internet connection or GROQ_API_KEY in .env.",
         }

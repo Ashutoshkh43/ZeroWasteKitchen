@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}ZeroWaste Kitchen — Plan Smarter. Waste Less.{% endblock %}
+
+{% block content %}
+<section class="card" style="padding: 2rem; margin-bottom: 1.5rem;">
+    <h1 style="margin-top: 0; font-size: 2rem; color: var(--accent);">ZeroWaste Kitchen</h1>
+    <p class="subtitle" style="font-size: 1.1rem; margin-bottom: 1rem;">
+        Plan smarter. Waste less. Built for Indian households of four.
+    </p>
+    <p style="max-width: 720px; margin-bottom: 1.25rem;">
+        ZeroWaste Kitchen helps your family track kitchen ingredients and expiry dates, generate a balanced
+        3-day Indian meal plan (Breakfast, Lunch &amp; Dinner) scaled for 4 people, calculate missing groceries in ₹,
+        and get real-time cooking &amp; storage advice from our Groq AI assistant.
+    </p>
+    <div class="quick-actions">
+        <a href="/login" class="btn btn-primary">Sign In</a>
+        <a href="/register" class="btn btn-secondary">Create Free Account</a>
+    </div>
+</section>
+
+<section class="summary-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+    <article class="card">
+        <h2 style="margin-top: 0; font-size: 1.1rem; color: var(--accent);">1. Track Your Kitchen</h2>
+        <p class="muted" style="margin-bottom: 0;">
+            Add vegetables, grains, dairy, and pantry items with expiry dates. Items expiring within 2 days are
+            automatically highlighted so nothing spoils unnoticed.
+        </p>
+    </article>
+    <article class="card">
+        <h2 style="margin-top: 0; font-size: 1.1rem; color: var(--accent);">2. Generate 3-Day Indian Plan</h2>
+        <p class="muted" style="margin-bottom: 0;">
+            Get 9 Indian meals (like Kanda Poha, Dal Tadka, Paneer Bhurji) scaled for 4 people, with nutrition
+            per serving and priority given to near-expiry ingredients.
+        </p>
+    </article>
+    <article class="card">
+        <h2 style="margin-top: 0; font-size: 1.1rem; color: var(--accent);">3. Shop Smart in ₹ &amp; Ask AI</h2>
+        <p class="muted" style="margin-bottom: 0;">
+            See only the missing ingredients you need to buy with illustrative ₹ estimates, and chat with our
+            Groq-powered AI assistant for instant recipe ideas.
+        </p>
+    </article>
+</section>
+{% endblock %}

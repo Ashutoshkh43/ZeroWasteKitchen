@@ -29,6 +29,10 @@
                     <span class="muted">4 servings</span>
                 </div>
                 <h3>{{ slot.recipe.name }}</h3>
+                <p class="muted" style="margin: 0 0 0.45rem; font-size: 0.8rem;">
+                    Nutrition/serving: <strong>{{ slot.recipe.calories }} kcal</strong> &middot;
+                    {{ slot.recipe.protein_g }}g P &middot; {{ slot.recipe.carbs_g }}g C &middot; {{ slot.recipe.fat_g }}g F
+                </p>
                 <p class="reason-text">{{ slot.reason }}</p>
                 <ul class="meal-ingredients">
                     {% for ing in slot.ingredients %}

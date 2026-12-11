@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.ingredient import Ingredient
+from app.services.auth_service import get_current_user
 from app.services.expiry_engine import get_expiry_status
 from app.services.grocery_engine import get_estimated_unit_price
 from app.services.meal_engine import get_saved_meal_plan
@@ -20,10 +21,14 @@ router = APIRouter(prefix="/insights", tags=["insights"])
 @router.get("", response_class=HTMLResponse)
 def view_insights(request: Request, db: Session = Depends(get_db)):
     """Render waste reduction insights backed by current inventory and meal plan."""
-    slots = get_saved_meal_plan(db)
+    user = get_current_user(request, db)
+    uid = user.id if user else None
+    slots = get_saved_meal_plan(db, user_id=uid)
+    ing_query = db.query(Ingredient)
+    ing_query = ing_query.filter(Ingredient.user_id == uid) if uid is not None else ing_query.filter(Ingredient.user_id.is_(None))
     expiring_names = {
         ing.name.strip().lower()
-        for ing in db.query(Ingredient).all()
+        for ing in ing_query.all()
         if get_expiry_status(ing.expiry_date)["status"] == "expiring_soon"
     }
 
@@ -55,6 +60,7 @@ def view_insights(request: Request, db: Session = Depends(get_db)):
         name="insights.html",
         context={
             "active_page": "insights",
+            "current_user": user,
             "has_plan": len(slots) > 0,
             "used_items": used_list,
             "prioritised_count": prioritised_count,

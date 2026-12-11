@@ -28,3 +28,42 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const chatMessages = document.getElementById("chat-messages");
+    const chatBtn = document.getElementById("chat-send-btn");
+    if (!chatForm || !chatInput || !chatMessages || !chatBtn) return;
+
+    const appendMsg = (text, cls) => {
+        const div = document.createElement("div");
+        div.className = `chat-msg ${cls}`;
+        div.textContent = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+
+    chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = chatInput.value.trim();
+        if (!msg) return;
+        appendMsg(msg, "chat-user");
+        chatInput.value = "";
+        chatBtn.disabled = true;
+
+        try {
+            const res = await fetch("/api/ai-chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg }),
+            });
+            const data = await res.json();
+            appendMsg(data.reply || "No response.", "chat-bot");
+        } catch {
+            appendMsg("Could not reach AI assistant right now.", "chat-bot");
+        } finally {
+            chatBtn.disabled = false;
+        }
+    });
+});

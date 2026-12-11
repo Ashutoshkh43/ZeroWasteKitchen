@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'register' %}Register{% else %}Login{% endif %} — ZeroWaste Kitchen{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 420px; margin: 2rem auto;">
+    <h1 style="margin-top: 0;">{% if mode == 'register' %}Create Account{% else %}Sign In{% endif %}</h1>
+    {% if error %}
+    <p class="badge badge-danger" style="display:block; margin-bottom: 0.75rem; padding: 0.5rem;">{{ error }}</p>
+    {% endif %}
+    <form action="{% if mode == 'register' %}/register{% else %}/login{% endif %}" method="post" class="edit-form">
+        <label>
+            Username
+            <input type="text" name="username" required minlength="3" placeholder="e.g. sharma_family">
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" required minlength="4" placeholder="••••">
+        </label>
+        <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem;">
+            {% if mode == 'register' %}Register &amp; Start{% else %}Login{% endif %}
+        </button>
+    </form>
+    <p class="muted" style="margin-top: 1rem;">
+        {% if mode == 'register' %}
+        Already have an account? <a href="/login">Sign in</a>
+        {% else %}
+        New household? <a href="/register">Create an account</a>
+        {% endif %}
+    </p>
+</section>
+{% endblock %}
