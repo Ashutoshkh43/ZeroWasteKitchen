@@ -46,5 +46,5 @@ def test_ai_chatbot_endpoint():
     res = client.post("/api/ai-chat", json={"message": "What can I cook with Tomatoes?"})
     assert res.status_code == 200
     data = res.json()
-    assert data["source"] in {"groq", "fallback"}
+    assert data["source"] in {"tokenrouter", "groq", "gemini", "fallback"}
     assert len(data["reply"]) > 5

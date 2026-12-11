@@ -7,15 +7,22 @@ from sqlalchemy.orm import Session
 from app.models.ingredient import Ingredient
 from app.services.expiry_engine import get_expiry_status
 
-GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+TOKENROUTER_URL = "https://api.tokenrouter.com/v1/chat/completions"
+TOKENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1017-free"
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "llama-3.1-8b-instant"
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
 
-def _load_groq_api_key() -> str:
-    """Read GROQ_API_KEY from environment or local .env file."""
-    key = os.getenv("GROQ_API_KEY", "").strip()
-    if key:
-        return key
+
+def _load_env_vars() -> dict[str, str]:
+    """Read API keys from environment or local .env file."""
+    keys = {}
+    for name in ("api_key_thunderclient", "GROQ_API_KEY", "GEMINI_API_KEY"):
+        val = os.getenv(name, "").strip()
+        if val:
+            keys[name] = val
 
     env_path = Path(__file__).resolve().parent.parent.parent / ".env"
     if env_path.exists():
@@ -24,9 +31,78 @@ def _load_groq_api_key() -> str:
             if not line or line.startswith("#") or "=" not in line:
                 continue
             k, v = line.split("=", 1)
-            if k.strip() == "GROQ_API_KEY":
-                return v.strip().strip('"').strip("'")
-    return ""
+            k = k.strip()
+            if k in {"api_key_thunderclient", "GROQ_API_KEY", "GEMINI_API_KEY"} and k not in keys:
+                val = v.strip().strip('"').strip("'")
+                if val:
+                    keys[k] = val
+    return keys
+
+
+def _call_providers(system_prompt: str, user_prompt: str) -> tuple[str, str] | None:
+    """Try TokenRouter, Groq, and Gemini in order; return (source, text) or None if all fail."""
+    keys = _load_env_vars()
+
+    if "api_key_thunderclient" in keys:
+        try:
+            with httpx.Client(timeout=12.0) as client:
+                resp = client.post(
+                    TOKENROUTER_URL,
+                    headers={"Authorization": f"Bearer {keys['api_key_thunderclient']}", "Content-Type": "application/json"},
+                    json={
+                        "model": TOKENROUTER_MODEL,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        "temperature": 0.4,
+                        "max_tokens": 200,
+                    },
+                )
+                resp.raise_for_status()
+                return "tokenrouter", resp.json()["choices"][0]["message"]["content"].strip()
+        except Exception:
+            pass
+
+    if "GROQ_API_KEY" in keys:
+        try:
+            with httpx.Client(timeout=12.0) as client:
+                resp = client.post(
+                    GROQ_URL,
+                    headers={"Authorization": f"Bearer {keys['GROQ_API_KEY']}", "Content-Type": "application/json"},
+                    json={
+                        "model": GROQ_MODEL,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        "temperature": 0.4,
+                        "max_tokens": 200,
+                    },
+                )
+                resp.raise_for_status()
+                return "groq", resp.json()["choices"][0]["message"]["content"].strip()
+        except Exception:
+            pass
+
+    if "GEMINI_API_KEY" in keys:
+        try:
+            with httpx.Client(timeout=12.0) as client:
+                resp = client.post(
+                    f"{GEMINI_URL}?key={keys['GEMINI_API_KEY']}",
+                    headers={"Content-Type": "application/json"},
+                    json={
+                        "contents": [{"parts": [{"text": f"{system_prompt}\n\n{user_prompt}"}]}],
+                    },
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                return "gemini", text
+        except Exception:
+            pass
+
+    return None
 
 
 def _fallback_suggestion(expiring_names: list[str], available_names: list[str]) -> dict:
@@ -51,7 +127,7 @@ def _fallback_suggestion(expiring_names: list[str], available_names: list[str]) 
 
 
 def get_realtime_indian_suggestions(db: Session) -> dict:
-    """Generate real-time Indian zero-waste meal suggestions via Groq API with fallback."""
+    """Generate real-time Indian zero-waste meal suggestions via TokenRouter, Groq, or Gemini."""
     ingredients = db.query(Ingredient).all()
     expiring_names: list[str] = []
     available_names: list[str] = []
@@ -65,42 +141,20 @@ def get_realtime_indian_suggestions(db: Session) -> dict:
         if status == "expiring_soon":
             expiring_names.append(ing.name)
 
-    api_key = _load_groq_api_key()
-    if not api_key:
-        return _fallback_suggestion(expiring_names, available_names)
-
-    prompt = (
-        "You are an Indian home-cooking zero-waste assistant for a family of four. "
+    system_prompt = "You are an Indian home-cooking zero-waste assistant for a family of four."
+    user_prompt = (
         f"Available non-expired ingredients: {', '.join(available_names) or 'None'}. "
         f"Expiring soon (use first): {', '.join(expiring_names) or 'None'}. "
         "Give 2 concise, practical Indian meal or storage tips in under 80 words."
     )
-
-    try:
-        with httpx.Client(timeout=10.0) as client:
-            resp = client.post(
-                GROQ_API_URL,
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "model": GROQ_MODEL,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.4,
-                    "max_tokens": 160,
-                },
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            content = data["choices"][0]["message"]["content"].strip()
-            return {"source": "groq", "suggestion": content}
-    except Exception:
-        return _fallback_suggestion(expiring_names, available_names)
+    result = _call_providers(system_prompt, user_prompt)
+    if result:
+        return {"source": result[0], "suggestion": result[1]}
+    return _fallback_suggestion(expiring_names, available_names)
 
 
 def chat_with_ai(db: Session, user_message: str, user_id: int | None = None) -> dict:
-    """Interactive chatbot response using Groq API with inventory context and fallback."""
+    """Interactive chatbot response trying TokenRouter, Groq, and Gemini before fallback."""
     clean_msg = user_message.strip()
     if not clean_msg:
         return {"source": "fallback", "reply": "Please ask a question about your ingredients, Indian recipes, or nutrition."}
@@ -121,48 +175,17 @@ def chat_with_ai(db: Session, user_message: str, user_id: int | None = None) -> 
         if status == "expiring_soon":
             expiring.append(ing.name)
 
-    api_key = _load_groq_api_key()
-    if not api_key:
-        if expiring:
-            return {
-                "source": "fallback",
-                "reply": f"You have {', '.join(expiring[:3])} expiring soon! Try making Kanda Poha, Masala Omelette, or Dal Tadka to use them up.",
-            }
-        return {
-            "source": "fallback",
-            "reply": f"Based on your kitchen ({', '.join(available[:4]) or 'no items yet'}), you can plan balanced Indian meals like Dal Tadka, Paneer Bhurji, or Veg Pulao.",
-        }
-
     system_prompt = (
         "You are ZeroWaste Kitchen AI, a helpful Indian home-cooking & nutrition assistant. "
         f"User's available ingredients: {', '.join(available) or 'None'}. "
         f"Expiring soon: {', '.join(expiring) or 'None'}. "
         "Answer concisely in 2-4 sentences."
     )
-    try:
-        with httpx.Client(timeout=12.0) as client:
-            resp = client.post(
-                GROQ_API_URL,
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json={
-                    "model": GROQ_MODEL,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": clean_msg},
-                    ],
-                    "temperature": 0.5,
-                    "max_tokens": 200,
-                },
-            )
-            resp.raise_for_status()
-            return {"source": "groq", "reply": resp.json()["choices"][0]["message"]["content"].strip()}
-    except httpx.HTTPStatusError as exc:
-        return {
-            "source": "fallback",
-            "reply": f"Groq API returned status {exc.response.status_code}. Please verify GROQ_API_KEY in .env.",
-        }
-    except Exception as exc:
-        return {
-            "source": "fallback",
-            "reply": f"Could not reach Groq ({type(exc).__name__}). Check your internet connection or GROQ_API_KEY in .env.",
-        }
+    result = _call_providers(system_prompt, clean_msg)
+    if result:
+        return {"source": result[0], "reply": result[1]}
+
+    return {
+        "source": "fallback",
+        "reply": "All three AI providers (TokenRouter, Groq, Gemini) could not be reached. Please check your API keys in .env.",
+    }

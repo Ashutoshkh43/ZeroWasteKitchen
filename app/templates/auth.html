@@ -28,5 +28,10 @@
         New household? <a href="/register">Create an account</a>
         {% endif %}
     </p>
+    {% if mode != 'register' %}
+    <p class="muted" style="margin-top: 0.75rem; font-size: 0.85rem;">
+        Demo accounts (password: <code>1234</code>): <code>demo</code>, <code>sharma_family</code>, <code>patel_kitchen</code>
+    </p>
+    {% endif %}
 </section>
 {% endblock %}

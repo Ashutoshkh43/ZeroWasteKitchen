@@ -518,3 +518,29 @@ select {
 .chat-form input {
     flex: 1;
 }
+
+/* Enhanced visual polish */
+.card {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.site-header {
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.btn {
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.meal-card {
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}

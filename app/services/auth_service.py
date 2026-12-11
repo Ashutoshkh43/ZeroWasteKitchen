@@ -33,3 +33,17 @@ def get_current_user(request: Request, db: Session) -> Optional[User]:
     if not raw_id or not raw_id.isdigit():
         return None
     return db.query(User).filter(User.id == int(raw_id)).first()
+
+
+def seed_demo_users(db: Session) -> None:
+    """Create demo household accounts (password: 1234) with sample Indian inventory."""
+    from app.services.meal_engine import seed_sample_inventory
+
+    for uname in ("demo", "sharma_family", "patel_kitchen"):
+        user = db.query(User).filter(User.username == uname).first()
+        if not user:
+            user = User(username=uname, password_hash=hash_password("1234"))
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+        seed_sample_inventory(db, user_id=user.id)

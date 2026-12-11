@@ -19,7 +19,7 @@ CURATED_RECIPES = [
         "protein_g": 6,
         "carbs_g": 48,
         "fat_g": 7,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/kanda-poha.jpg",
         "instructions": "Rinse flattened rice (poha), sauté onions, mustard seeds, curry leaves, turmeric, and toss gently.",
         "ingredients": [
             ("Poha", 160, "g"),
@@ -36,7 +36,7 @@ CURATED_RECIPES = [
         "protein_g": 16,
         "carbs_g": 5,
         "fat_g": 17,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/masala-omelette.jpg",
         "instructions": "Whisk eggs with chopped onions, tomatoes, green chilli, and coriander; cook on tawa.",
         "ingredients": [
             ("Eggs", 4, "piece"),
@@ -53,7 +53,7 @@ CURATED_RECIPES = [
         "protein_g": 9,
         "carbs_g": 56,
         "fat_g": 11,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/aloo-paratha.jpg",
         "instructions": "Stuff whole-wheat dough with spiced mashed potatoes and roast with ghee or oil.",
         "ingredients": [
             ("Wheat Flour", 200, "g"),
@@ -70,7 +70,7 @@ CURATED_RECIPES = [
         "protein_g": 15,
         "carbs_g": 68,
         "fat_g": 9,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/dal-tadka.jpg",
         "instructions": "Pressure-cook toor dal, temper with cumin, garlic, and tomatoes; serve with jeera rice.",
         "ingredients": [
             ("Toor Dal", 150, "g"),
@@ -87,7 +87,7 @@ CURATED_RECIPES = [
         "protein_g": 16,
         "carbs_g": 72,
         "fat_g": 8,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/rajma-chawal.jpg",
         "instructions": "Simmer kidney beans in spiced onion-tomato gravy and serve over steamed rice.",
         "ingredients": [
             ("Rajma", 160, "g"),
@@ -104,7 +104,7 @@ CURATED_RECIPES = [
         "protein_g": 14,
         "carbs_g": 64,
         "fat_g": 10,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/chana-masala.jpg",
         "instructions": "Cook chickpeas in tangy tomato-onion masala and serve with hot whole-wheat rotis.",
         "ingredients": [
             ("Chickpeas", 200, "g"),
@@ -121,7 +121,7 @@ CURATED_RECIPES = [
         "protein_g": 22,
         "carbs_g": 42,
         "fat_g": 21,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/paneer-bhurji.jpg",
         "instructions": "Scramble fresh paneer with onions, tomatoes, turmeric, and garam masala; serve with roti.",
         "ingredients": [
             ("Paneer", 200, "g"),
@@ -138,7 +138,7 @@ CURATED_RECIPES = [
         "protein_g": 8,
         "carbs_g": 66,
         "fat_g": 9,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/veg-pulao.jpg",
         "instructions": "Cook basmati rice with mixed carrots, peas, potatoes, onions, and whole spices.",
         "ingredients": [
             ("Rice", 200, "g"),
@@ -155,7 +155,7 @@ CURATED_RECIPES = [
         "protein_g": 14,
         "carbs_g": 58,
         "fat_g": 6,
-        "image_url": "/static/images/indian-dish.svg",
+        "image_url": "/static/images/moong-dal-khichdi.jpg",
         "instructions": "One-pot comfort meal of rice, moong dal, carrots, and spinach tempered with cumin.",
         "ingredients": [
             ("Rice", 150, "g"),
@@ -179,7 +179,15 @@ def normalize_quantity(quantity: float, unit: str) -> tuple[float, str]:
 
 def seed_recipes(db: Session) -> None:
     """Populate the curated Indian recipe dataset if empty or outdated."""
-    if db.query(Recipe).filter(Recipe.name == "Kanda Poha").count() > 0:
+    existing = db.query(Recipe).filter(Recipe.name == "Kanda Poha").first()
+    if existing:
+        if existing.image_url.endswith(".jpg"):
+            return
+        url_map = {e["name"]: e["image_url"] for e in CURATED_RECIPES}
+        for r in db.query(Recipe).all():
+            if r.name in url_map:
+                r.image_url = url_map[r.name]
+        db.commit()
         return
 
     db.query(MealPlanSlot).delete()
@@ -240,6 +248,13 @@ def seed_sample_inventory(db: Session, user_id: Optional[int] = None) -> None:
         ("Onions", 6, "piece", today + timedelta(days=14), "vegetable"),
         ("Rice", 2, "kg", today + timedelta(days=60), "grain"),
         ("Toor Dal", 500, "g", today + timedelta(days=45), "grain"),
+        ("Curd", 400, "g", today + timedelta(days=2), "dairy"),
+        ("Wheat Flour", 2, "kg", today + timedelta(days=30), "grain"),
+        ("Poha", 500, "g", today + timedelta(days=40), "grain"),
+        ("Chickpeas", 500, "g", today + timedelta(days=50), "grain"),
+        ("Moong Dal", 400, "g", today + timedelta(days=45), "grain"),
+        ("Carrots", 400, "g", today + timedelta(days=4), "vegetable"),
+        ("Peanuts", 200, "g", today + timedelta(days=60), "pantry"),
     ]
     for name, qty, unit, exp, cat in samples:
         db.add(
