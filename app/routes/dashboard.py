@@ -1,13 +1,14 @@
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.ingredient import Ingredient
 from app.models.recipe import MealPlanSlot
+from app.services.ai_engine import get_realtime_indian_suggestions
 from app.services.expiry_engine import get_expiry_status
 from app.services.grocery_engine import calculate_grocery_list
 
@@ -40,7 +41,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
         "total_ingredients": len(ingredients),
         "expiring_soon_count": len(expiring_items),
         "meal_plan_status": meal_plan_status,
-        "estimated_spend": f"${grocery['grand_total']:.2f}",
+        "estimated_spend": f"₹{grocery['grand_total']:.2f}",
     }
     return templates.TemplateResponse(
         request=request,
@@ -53,3 +54,9 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
         },
     )
 
+
+
+@router.post("/api/ai-suggestions", response_class=JSONResponse)
+def ai_suggestions(db: Session = Depends(get_db)):
+    """Return real-time Indian zero-waste meal suggestions via Groq AI or fallback."""
+    return get_realtime_indian_suggestions(db)

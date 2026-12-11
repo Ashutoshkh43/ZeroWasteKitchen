@@ -12,106 +12,120 @@ MEAL_TYPES = ["breakfast", "lunch", "dinner"]
 
 CURATED_RECIPES = [
     {
-        "name": "Tomato & Spinach Omelette",
+        "name": "Kanda Poha",
         "meal_type": "breakfast",
         "servings": 2,
-        "instructions": "Whisk eggs, sauté chopped tomatoes and spinach, fold and cook until set.",
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "Rinse flattened rice (poha), sauté onions, mustard seeds, curry leaves, turmeric, and toss gently.",
+        "ingredients": [
+            ("Poha", 160, "g"),
+            ("Onions", 1, "piece"),
+            ("Potatoes", 100, "g"),
+            ("Peanuts", 30, "g"),
+        ],
+    },
+    {
+        "name": "Masala Omelette",
+        "meal_type": "breakfast",
+        "servings": 2,
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "Whisk eggs with chopped onions, tomatoes, green chilli, and coriander; cook on tawa.",
         "ingredients": [
             ("Eggs", 4, "piece"),
-            ("Tomatoes", 150, "g"),
-            ("Spinach", 60, "g"),
+            ("Tomatoes", 100, "g"),
+            ("Onions", 1, "piece"),
+            ("Spinach", 50, "g"),
         ],
     },
     {
-        "name": "Banana Oat Pancakes",
+        "name": "Aloo Paratha",
         "meal_type": "breakfast",
         "servings": 2,
-        "instructions": "Blend oats, ripe bananas, milk, and eggs; cook on a lightly oiled pan.",
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "Stuff whole-wheat dough with spiced mashed potatoes and roast with ghee or oil.",
         "ingredients": [
-            ("Oats", 120, "g"),
-            ("Bananas", 2, "piece"),
-            ("Milk", 200, "ml"),
-            ("Eggs", 2, "piece"),
-        ],
-    },
-    {
-        "name": "Yogurt Berry Bowl",
-        "meal_type": "breakfast",
-        "servings": 2,
-        "instructions": "Top yogurt with oats, sliced bananas, and honey.",
-        "ingredients": [
-            ("Yogurt", 300, "g"),
-            ("Oats", 80, "g"),
-            ("Bananas", 2, "piece"),
-        ],
-    },
-    {
-        "name": "Chickpea & Tomato Salad",
-        "meal_type": "lunch",
-        "servings": 2,
-        "instructions": "Toss chickpeas, diced tomatoes, cucumber, and olive oil.",
-        "ingredients": [
-            ("Chickpeas", 240, "g"),
-            ("Tomatoes", 200, "g"),
-            ("Cucumber", 1, "piece"),
-        ],
-    },
-    {
-        "name": "Spinach & Cheese Quesadilla",
-        "meal_type": "lunch",
-        "servings": 2,
-        "instructions": "Fill tortillas with spinach and shredded cheese; toast until golden.",
-        "ingredients": [
-            ("Tortillas", 4, "piece"),
-            ("Spinach", 100, "g"),
-            ("Cheese", 120, "g"),
-        ],
-    },
-    {
-        "name": "Lentil & Carrot Soup",
-        "meal_type": "lunch",
-        "servings": 2,
-        "instructions": "Simmer lentils, diced carrots, onions, and tomatoes until tender.",
-        "ingredients": [
-            ("Lentils", 180, "g"),
-            ("Carrots", 150, "g"),
+            ("Wheat Flour", 200, "g"),
+            ("Potatoes", 200, "g"),
             ("Onions", 1, "piece"),
-            ("Tomatoes", 150, "g"),
+            ("Curd", 100, "g"),
         ],
     },
     {
-        "name": "Vegetable Pasta",
-        "meal_type": "dinner",
+        "name": "Dal Tadka & Jeera Rice",
+        "meal_type": "lunch",
         "servings": 2,
-        "instructions": "Boil pasta and toss with sautéed tomatoes, spinach, and garlic.",
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "Pressure-cook toor dal, temper with cumin, garlic, and tomatoes; serve with jeera rice.",
         "ingredients": [
-            ("Pasta", 200, "g"),
-            ("Tomatoes", 250, "g"),
-            ("Spinach", 80, "g"),
-        ],
-    },
-    {
-        "name": "Chicken & Vegetable Stir-Fry",
-        "meal_type": "dinner",
-        "servings": 2,
-        "instructions": "Stir-fry chicken strips with carrots, onions, and rice.",
-        "ingredients": [
-            ("Chicken", 300, "g"),
-            ("Carrots", 150, "g"),
-            ("Onions", 1, "piece"),
+            ("Toor Dal", 150, "g"),
             ("Rice", 180, "g"),
+            ("Tomatoes", 150, "g"),
+            ("Onions", 1, "piece"),
         ],
     },
     {
-        "name": "Bean & Rice Bowl",
+        "name": "Rajma Chawal",
+        "meal_type": "lunch",
+        "servings": 2,
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "Simmer kidney beans in spiced onion-tomato gravy and serve over steamed rice.",
+        "ingredients": [
+            ("Rajma", 160, "g"),
+            ("Rice", 180, "g"),
+            ("Tomatoes", 150, "g"),
+            ("Onions", 1, "piece"),
+        ],
+    },
+    {
+        "name": "Chana Masala & Roti",
+        "meal_type": "lunch",
+        "servings": 2,
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "Cook chickpeas in tangy tomato-onion masala and serve with hot whole-wheat rotis.",
+        "ingredients": [
+            ("Chickpeas", 200, "g"),
+            ("Wheat Flour", 180, "g"),
+            ("Tomatoes", 150, "g"),
+            ("Onions", 1, "piece"),
+        ],
+    },
+    {
+        "name": "Paneer Bhurji & Roti",
         "meal_type": "dinner",
         "servings": 2,
-        "instructions": "Serve steamed rice with seasoned chickpeas, tomatoes, and cheese.",
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "Scramble fresh paneer with onions, tomatoes, turmeric, and garam masala; serve with roti.",
+        "ingredients": [
+            ("Paneer", 200, "g"),
+            ("Wheat Flour", 180, "g"),
+            ("Tomatoes", 120, "g"),
+            ("Onions", 1, "piece"),
+        ],
+    },
+    {
+        "name": "Veg Pulao",
+        "meal_type": "dinner",
+        "servings": 2,
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "Cook basmati rice with mixed carrots, peas, potatoes, onions, and whole spices.",
         "ingredients": [
             ("Rice", 200, "g"),
-            ("Chickpeas", 200, "g"),
-            ("Tomatoes", 150, "g"),
-            ("Cheese", 80, "g"),
+            ("Carrots", 120, "g"),
+            ("Potatoes", 120, "g"),
+            ("Onions", 1, "piece"),
+        ],
+    },
+    {
+        "name": "Moong Dal Khichdi",
+        "meal_type": "dinner",
+        "servings": 2,
+        "image_url": "/static/images/indian-dish.svg",
+        "instructions": "One-pot comfort meal of rice, moong dal, carrots, and spinach tempered with cumin.",
+        "ingredients": [
+            ("Rice", 150, "g"),
+            ("Moong Dal", 120, "g"),
+            ("Carrots", 100, "g"),
+            ("Spinach", 60, "g"),
         ],
     },
 ]
@@ -128,15 +142,21 @@ def normalize_quantity(quantity: float, unit: str) -> tuple[float, str]:
 
 
 def seed_recipes(db: Session) -> None:
-    """Populate the curated recipe dataset if the recipes table is empty."""
-    if db.query(Recipe).count() > 0:
+    """Populate the curated Indian recipe dataset if empty or outdated."""
+    if db.query(Recipe).filter(Recipe.name == "Kanda Poha").count() > 0:
         return
+
+    db.query(MealPlanSlot).delete()
+    db.query(RecipeIngredient).delete()
+    db.query(Recipe).delete()
+    db.flush()
 
     for entry in CURATED_RECIPES:
         recipe = Recipe(
             name=entry["name"],
             meal_type=entry["meal_type"],
             servings=entry["servings"],
+            image_url=entry.get("image_url", "/static/images/indian-dish.svg"),
             instructions=entry["instructions"],
         )
         db.add(recipe)

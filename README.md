@@ -34,3 +34,8 @@ pytest
 2. Open `/planner` and click **Generate 3-Day Plan** to create 9 meals for 4 people.
 3. Open `/shopping` to view aggregated missing ingredients and illustrative total spend.
 4. Open `/insights` and `/` (Dashboard) to review summary metrics and waste reduction impact.
+
+## Indian Localization & Groq AI
+- **Indian Recipes & Dish Images**: Includes Kanda Poha, Masala Omelette, Aloo Paratha, Dal Tadka & Jeera Rice, Rajma Chawal, Chana Masala & Roti, Paneer Bhurji & Roti, Veg Pulao, and Moong Dal Khichdi with dish imagery.
+- **INR (₹) Estimates**: Illustrative unit prices and totals are displayed in `₹`.
+- **Groq Real-Time AI**: Set `GROQ_API_KEY=your_key` in `.env` (excluded from Git) to enable real-time Indian zero-waste suggestions on the Dashboard; falls back to deterministic tips when unset.

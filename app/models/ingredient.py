@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Date, Float, Integer, String
+from sqlalchemy import Column, Date, Float, ForeignKey, Integer, String
 
 from app.database import Base
 
@@ -14,3 +14,4 @@ class Ingredient(Base):
     unit = Column(String(30), nullable=False)
     expiry_date = Column(Date, nullable=True)
     category = Column(String(50), nullable=False, default="pantry")
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)

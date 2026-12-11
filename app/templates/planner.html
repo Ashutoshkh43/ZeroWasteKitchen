@@ -23,6 +23,7 @@
         <div class="meal-grid">
             {% for slot in slots %}
             <article class="meal-card">
+                <img src="{{ slot.recipe.image_url }}" alt="{{ slot.recipe.name }}" class="dish-img">
                 <div class="meal-card-header">
                     <span class="badge badge-ok">{{ slot.meal_type|capitalize }}</span>
                     <span class="muted">4 servings</span>

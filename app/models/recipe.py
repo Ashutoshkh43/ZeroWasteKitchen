@@ -14,6 +14,11 @@ class Recipe(Base):
     meal_type = Column(String(30), nullable=False, index=True)  # breakfast, lunch, dinner
     instructions = Column(Text, nullable=False)
     servings = Column(Integer, nullable=False, default=2)
+    image_url = Column(String(255), nullable=False, default="/static/images/indian-dish.svg")
+    calories = Column(Integer, nullable=False, default=350)
+    protein_g = Column(Integer, nullable=False, default=12)
+    carbs_g = Column(Integer, nullable=False, default=45)
+    fat_g = Column(Integer, nullable=False, default=10)
 
     ingredients = relationship(
         "RecipeIngredient",
@@ -46,5 +51,6 @@ class MealPlanSlot(Base):
     meal_type = Column(String(30), nullable=False)  # breakfast, lunch, dinner
     recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="CASCADE"), nullable=False)
     reason = Column(String(255), nullable=False, default="")
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
 
     recipe = relationship("Recipe")

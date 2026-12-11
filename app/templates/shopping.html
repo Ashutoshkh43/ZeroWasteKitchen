@@ -10,7 +10,7 @@
     </div>
     <div class="card" style="padding: 0.75rem 1.1rem;">
         <span class="card-label">Estimated Total Spend</span>
-        <strong class="card-value" style="display:block;">${{ "%.2f"|format(grand_total) }}</strong>
+        <strong class="card-value" style="display:block;">₹{{ "%.2f"|format(grand_total) }}</strong>
     </div>
 </section>
 
@@ -40,8 +40,8 @@
                     <td><input type="checkbox" aria-label="Mark {{ item.name }} purchased"></td>
                     <td><strong>{{ item.name }}</strong></td>
                     <td>{{ item.quantity }} {{ item.unit }}</td>
-                    <td>${{ "%.3f"|format(item.unit_price) }} / {{ item.unit }}</td>
-                    <td><strong>${{ "%.2f"|format(item.line_total) }}</strong></td>
+                    <td>₹{{ "%.2f"|format(item.unit_price) }} / {{ item.unit }}</td>
+                    <td><strong>₹{{ "%.2f"|format(item.line_total) }}</strong></td>
                 </tr>
                 {% endfor %}
             </tbody>
